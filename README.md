@@ -1,7 +1,7 @@
 # Açık Paket Sayacı
 
 Açılmış ürünlerin (süt, peynir, sos...) **açıldıktan sonra** ne kadar ömrü kaldığını takip eden masaüstü uygulaması.
-Avalonia (.NET 8) ile yazıldı.  Görsel Programlama I final projesi.
+Avalonia (.NET 8) ile yazıldı. Görsel Programlama I final projesi.
 
 ## Problem
 Süt kutusunun üstünde 20 gün sonrası yazabilir, ama kutu açıldıktan sonra süt yaklaşık 3 gün içinde tüketilmelidir.
@@ -10,16 +10,64 @@ Uygulama iki tarihi karşılaştırır ve **hangisi önce gelirse onu asıl son 
 - Açılış tarihi + açıldıktan sonra dayanma süresi
 - Paketin üstündeki son kullanma tarihi (isteğe bağlı)
 
+## Kimin için?
+- Kendi başına yaşayan öğrenciler
+- Kalabalık aileler
+- Buzdolabında aynı anda çok sayıda açık ürün bulunan herkes
+
+Amaç: açılmış ürünlerin bozulmadan, zamanında tüketilmesini sağlamak; yiyecek ve para israfını azaltmak.
+
+## Kısa kullanım örneği
+1. **"Yeni ürün"**e bas (ya da **Ctrl+N**).
+2. Ad: `Ketçap 400 g`, Kategori: `Sos` seç. Dayanma süresi kategoriye göre kendiliğinden **30 gün** olarak gelir.
+3. Açılış tarihi: `20.11.2026`, Paketteki tarih: `14.12.2026`, istersen fiyat: `54,90` yaz ve **Ekle**'ye bas.
+4. Uygulama iki tarihi karşılaştırır: 20.11.2026 + 30 gün = 20.12.2026, paketteki tarih 14.12.2026. Önce gelen **14.12.2026** asıl son gün olur.
+5. Ürün listede seçili gelir; sağdaki ayrıntıda kalan gün, zaman çizelgesi ve "Neden bu tarih?" açıklaması görünür. Son gün yaklaşınca ürün panoda turuncu, geçince kırmızı olarak öne çıkar.
+
+## Teknik bilgiler
+| | |
+|---|---|
+| Dil / platform | C#, **.NET 8 SDK** (`net8.0`) |
+| Arayüz | **Avalonia 12.1.6** (XAML + code-behind, derlenmiş binding) |
+| JSON | .NET'in kendi `System.Text.Json` kütüphanesi (ek paket gerekmez) |
+
+**NuGet paketleri** (`FinalProjem.csproj` içinde, `dotnet run` sırasında otomatik indirilir):
+- `Avalonia` 12.1.6
+- `Avalonia.Desktop` 12.1.6
+- `Avalonia.Themes.Fluent` 12.1.6
+- `Avalonia.Fonts.Inter` 12.1.6
+- `AvaloniaUI.DiagnosticsSupport` 2.2.3 (yalnızca geliştirme sırasında)
+
+Yazı tipleri (DM Sans, Lora) `Assets/Fonts` klasöründe projeyle birlikte gelir; ayrıca kurmak gerekmez.
+
+**Kayıtlar nereye yazılır, nasıl yüklenir?**
+- Ürünler `urunler.json`, işlem geçmişi `hareketler.json` dosyasına yazılır. İkisi de uygulamanın çalıştığı klasördedir: `bin/Debug/net8.0/`
+- Her ekleme, güncelleme, bitti/atıldı işaretleme ve silmeden sonra liste `ProductStore.Save` ile JSON'a yazılır.
+- Uygulama açılırken `ProductStore.Load` dosyayı okur:
+  - Dosya **yoksa** (ilk açılış) boş listeyle başlar ve "Henüz kayıt dosyası yok" mesajı gösterir.
+  - Dosya **varsa** kayıtlar yüklenir ve "… ürün yüklendi" mesajı çıkar.
+  - Dosya **bozuksa** uygulama çökmez; eski dosyayı `urunler_bozuk.json` adıyla yedekler ve boş listeyle başlar.
+
 ## Çalıştırma
-Gerekenler: .NET 8 SDK
+**Gerekenler:** [.NET 8 SDK](https://dotnet.microsoft.com/download/dotnet/8.0) (Windows, macOS ya da Linux). İstersen kod düzenleyici olarak Visual Studio Code ya da Visual Studio.
 
-```
-cd FinalProjem
-dotnet run
-```
+**Adımlar:**
+1. Projeyi indir:
+   ```
+   git clone https://github.com/idil-fndkl/FinalProjem.git
+   ```
+   (ya da GitHub'da **Code → Download ZIP** ile indirip zip'i aç)
+2. Proje klasörüne gir (içinde `FinalProjem.csproj` dosyası olan klasör):
+   ```
+   cd FinalProjem
+   ```
+3. Uygulamayı çalıştır (ilk seferde paketler otomatik indirilir):
+   ```
+   dotnet run
+   ```
 
-Kayıtlar `urunler.json`, işlem geçmişi `hareketler.json` dosyasına yazılır. İkisi de uygulamanın çalıştığı klasördedir:
-`FinalProjem/bin/Debug/net8.0/`
+Visual Studio Code ile: **File → Open Folder** ile `FinalProjem` klasörünü aç, terminalde `dotnet run` yaz.
+Visual Studio ile: `FinalProjem.csproj` dosyasını aç ve **F5**'e bas.
 
 Kısayollar: **Ctrl+N** yeni ürün · **Ctrl+F** arama · **Esc** açık pencereyi kapatır
 
